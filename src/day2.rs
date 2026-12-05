@@ -8,7 +8,8 @@ fn colour_index(colour: char) -> u64 {
         .expect("invalid colour") as u64
 }
 
-/// return the distance between two waypoints using modular arithmetic
+/// return the distance between two waypoints; the result is always between
+/// 1 to 6 with 6 being for situations where `from` and `to` are the same.
 fn distance_to_next(from: u64, to: u64) -> u64 {
     (to + 5 - from) % 6 + 1
 }
@@ -24,7 +25,7 @@ pub fn part1(input: &str) -> u64 {
 pub fn part2(input: &str) -> u64 {
     let mut program: Vec<_> = input.trim().chars().map(colour_index).collect();
     // we always want to pick the furthest move - from red, that's always r, and then v after
-    // from v it's always v and then g after, and so on. We therefore can simply sort by distance
+    // from v it's always v and then b after, and so on. We therefore can simply sort by distance
     program.sort_unstable_by_key(|colour| std::cmp::Reverse(distance_to_next(0, *colour)));
 
     let mut position = 0; // start on red

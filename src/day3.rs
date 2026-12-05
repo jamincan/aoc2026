@@ -213,7 +213,6 @@ mod tests {
 
     #[test]
     fn part1_down_left_diagonal_alone_is_not_a_square() {
-        // is_square((0, 1), (1, 0)) is true, but there are no other corners.
         assert_eq!(part1(".#\n#.\n"), 0);
     }
 

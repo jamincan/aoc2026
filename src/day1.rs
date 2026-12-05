@@ -7,30 +7,30 @@ fn parse_input(input: &str) -> impl Iterator<Item = u16> {
 }
 
 pub fn part1(input: &str) -> u64 {
+    // use descending order to get 3 most frequent ids
     product_of_ids(ids_by_count(input).into_iter().rev(), 3)
 }
 
 pub fn part2(input: &str) -> u64 {
+    // use ascending order to get 3 least frequent ids
     product_of_ids(ids_by_count(input).into_iter(), 3)
 }
 
-/// return the ids ordered by frequency ascended
+/// return the ids ordered by frequency ascending
 fn ids_by_count(input: &str) -> Vec<(u16, u64)> {
     let mut counts: HashMap<u16, u64> = HashMap::new();
     for id in parse_input(input) {
         *counts.entry(id).or_default() += 1;
     }
     let mut ids: Vec<_> = counts.into_iter().collect();
+    // sort ascending by count; ties aren't addressed in puzzle,
+    // so aren't addressed here
     ids.sort_unstable_by_key(|(_, count)| *count);
     ids
 }
 
 fn product_of_ids(entries: impl Iterator<Item = (u16, u64)>, count: usize) -> u64 {
-    entries
-        .into_iter()
-        .map(|(id, _)| u64::from(id))
-        .take(count)
-        .product()
+    entries.map(|(id, _)| u64::from(id)).take(count).product()
 }
 
 #[cfg(test)]
