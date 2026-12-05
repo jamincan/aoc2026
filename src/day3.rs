@@ -54,9 +54,7 @@ pub fn part1(input: &str) -> u64 {
                 let br = (tl_row + offset, tl_col + offset);
                 let bl = (br.0, tl_col);
                 let tr = (tl_row, br.1);
-                if forest[br] && forest[tr] && forest[bl] {
-                    squares += 1;
-                }
+                squares += u64::from(forest[br] & forest[tr] & forest[bl]);
             }
         }
     }
@@ -81,9 +79,7 @@ pub fn part2(input: &str) -> u64 {
                     let tr = (tl_row - v_row, tl_col + v_col);
                     let bl = (tl_row + v_col, tl_col + v_row);
                     let br = (tr.0 + v_col, tr.1 + v_row);
-                    if forest[br] && forest[tr] && forest[bl] {
-                        squares += 1;
-                    }
+                    squares += u64::from(forest[br] & forest[tr] & forest[bl]);
                 }
             }
         }
