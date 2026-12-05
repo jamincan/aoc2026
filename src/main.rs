@@ -15,7 +15,7 @@ macro_rules! days {
     };
 }
 
-days![day1, day2, day3];
+days![day1, day2, day3, day4];
 
 fn main() {
     // filter specific days to limit runtime
