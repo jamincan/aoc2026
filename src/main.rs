@@ -7,9 +7,9 @@ macro_rules! days {
         static SOLUTIONS: &[(&str, fn() -> String)] = &[
             $(
                 (concat!(stringify!($day), "::part1"),
-                 || $day::part1(include_str!(concat!("../inputs/", stringify!($day), ".txt"))).to_string()),
+                 || $day::part1(std::hint::black_box(include_str!(concat!("../inputs/", stringify!($day), ".txt")))).to_string()),
                 (concat!(stringify!($day), "::part2"),
-                 || $day::part2(include_str!(concat!("../inputs/", stringify!($day), ".txt"))).to_string()),
+                 || $day::part2(std::hint::black_box(include_str!(concat!("../inputs/", stringify!($day), ".txt")))).to_string()),
             )*
         ];
     };
