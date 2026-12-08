@@ -1,13 +1,18 @@
-use std::{cmp::Reverse, collections::HashMap};
+use std::collections::HashMap;
 
-type Id<'a> = &'a str;
+type Id = u64; // 6 char IDs can be stored in a u64
+
+fn make_id(name: &str) -> Id {
+    assert!(name.len() <= 8, "max length for an id is 8");
+    name.bytes().fold(0, |acc, b| (acc << 8) | b as Id)
+}
 
 // each relation can be represented by an equation
 // A is at 10,20          A = (10, 20)
 // B is +5,-8 from A      B = A + (5, -8) or B - A = (5, -8)
 // C is between D and E   C - D = E - C or 2C - D - E = (0, 0)
-struct Equation<'a> {
-    terms: Vec<(Id<'a>, f64)>,
+struct Equation {
+    terms: Vec<(Id, f64)>,
     constant: (f64, f64),
 }
 
@@ -17,7 +22,7 @@ fn parse_pair(input: &str) -> (f64, f64) {
     (x, y)
 }
 
-fn parse_equations<'a>(input: &'a str) -> Vec<Equation<'a>> {
+fn parse_equations(input: &str) -> Vec<Equation> {
     let mut equations = Vec::new();
     for line in input.lines() {
         let (id, rest) = line.split_once(" is ").unwrap();
@@ -25,7 +30,7 @@ fn parse_equations<'a>(input: &'a str) -> Vec<Equation<'a>> {
         if let Some(rest) = rest.strip_prefix("at ") {
             let point = parse_pair(rest);
             equations.push(Equation {
-                terms: vec![(id, 1.)],
+                terms: vec![(make_id(id), 1.)],
                 constant: point,
             });
             continue;
@@ -34,7 +39,7 @@ fn parse_equations<'a>(input: &'a str) -> Vec<Equation<'a>> {
         if let Some(rest) = rest.strip_prefix("between ") {
             let (a, b) = rest.split_once(" and ").unwrap();
             equations.push(Equation {
-                terms: vec![(id, 2.), (a, -1.), (b, -1.)],
+                terms: vec![(make_id(id), 2.), (make_id(a), -1.), (make_id(b), -1.)],
                 constant: (0., 0.),
             });
             continue;
@@ -43,7 +48,7 @@ fn parse_equations<'a>(input: &'a str) -> Vec<Equation<'a>> {
         let (rest, from) = rest.split_once(" from ").unwrap();
         let (dx, dy) = parse_pair(rest);
         equations.push(Equation {
-            terms: vec![(id, 1.), (from, -1.)],
+            terms: vec![(make_id(id), 1.), (make_id(from), -1.)],
             constant: (dx, dy),
         });
     }
@@ -54,12 +59,16 @@ fn resolve(target: Id, mut equations: Vec<Equation>) -> (f64, f64) {
     let mut used = HashMap::new();
 
     // starting with the shortest equation
-    equations.sort_unstable_by_key(|eq| Reverse(eq.terms.len()));
-    while let Some(Equation {
-        mut terms,
-        mut constant,
-    }) = equations.pop()
+    while let Some(shortest) = equations
+        .iter()
+        .enumerate()
+        .min_by_key(|(_, e)| e.terms.len())
     {
+        let Equation {
+            mut terms,
+            mut constant,
+        } = equations.swap_remove(shortest.0);
+
         if terms.is_empty() {
             continue;
         }
@@ -100,25 +109,26 @@ fn resolve(target: Id, mut equations: Vec<Equation>) -> (f64, f64) {
 
         // move equation to used
         used.insert(id, Equation { terms, constant });
-
-        // re-sort equations by length
-        equations.sort_unstable_by_key(|eq| Reverse(eq.terms.len()));
     }
 
-    assert!(used.contains_key(target));
-    assert_eq!(&used[target].terms[..], [(target, 1.)]);
-    used[target].constant
+    assert!(used.contains_key(&target), "target not found");
+    assert_eq!(
+        &used[&target].terms[..],
+        [(target, 1.)],
+        "solution not found for target"
+    );
+    used[&target].constant
 }
 
 pub fn part1(input: &str) -> String {
     let eqs = parse_equations(input);
-    let (x, y) = resolve("SHOVEL", eqs);
+    let (x, y) = resolve(make_id("SHOVEL"), eqs);
     format!("{x},{y}")
 }
 
 pub fn part2(input: &str) -> String {
     let eqs = parse_equations(input);
-    let (x, y) = resolve("X", eqs);
+    let (x, y) = resolve(make_id("X"), eqs);
     format!("{x},{y}")
 }
 
